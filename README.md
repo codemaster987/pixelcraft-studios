@@ -20,7 +20,7 @@ Update these values in `script.js` if the business contact details change:
 - `BUSINESS_EMAIL`
 - `WHATSAPP_NUMBER` (digits only, including country code)
 
-The contact form is front-end only. It opens the visitor's email application with a prepared draft and also provides a WhatsApp alternative. It does not send emails itself, save enquiries to a database, or provide an admin dashboard.
+The contact section links to the published Airtable project enquiry form. Submissions made through that form are saved in the PixelCraft Studios CRM base. WhatsApp remains available as an alternative contact route. Automatic acknowledgement emails, notifications and follow-up reminders are not configured yet.
 
 ## Important before launch
 - Confirm the email and WhatsApp details are correct and that you are comfortable publishing them publicly.
