@@ -1,43 +1,89 @@
-// PixelCraft Studios: edit these settings before publishing.
-const BUSINESS_EMAIL = "hello@pixelcraftstudios.example"; // Replace with an email you control.
-const WHATSAPP_NUMBER = ""; // Add country code + number, digits only, e.g. 2547XXXXXXXX. Leave blank until ready.
+// PixelCraft Studios — navigation and enquiry helpers.
+const BUSINESS_EMAIL = "faizusumra66@gmail.com";
+const WHATSAPP_NUMBER = "254186320382"; // Digits only, including Kenya country code.
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
 
 const menuButton = document.querySelector(".menu-toggle");
-const nav = document.querySelector(".nav-links");
-menuButton.addEventListener("click", () => {
-  const isOpen = nav.classList.toggle("open");
-  menuButton.setAttribute("aria-expanded", String(isOpen));
-  menuButton.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+const nav = document.getElementById("primaryNav");
+
+if (menuButton && nav) {
+  menuButton.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  });
+
+  nav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open menu");
+    });
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      nav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open menu");
+      menuButton.focus();
+    }
+  });
+}
+
+// Let pricing cards preselect the relevant service in the enquiry form.
+document.querySelectorAll("[data-service]").forEach(link => {
+  link.addEventListener("click", () => {
+    const select = document.getElementById("service");
+    if (select) select.value = link.dataset.service;
+  });
 });
-nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  nav.classList.remove("open");
-  menuButton.setAttribute("aria-expanded", "false");
-}));
 
 const form = document.getElementById("contactForm");
 const formNote = document.getElementById("formNote");
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const data = new FormData(form);
-  const subject = encodeURIComponent(`Website enquiry from ${data.get("name")}`);
-  const body = encodeURIComponent(
-`Name: ${data.get("name")}
-Email: ${data.get("email")}
-Service: ${data.get("service")}
+const whatsappFallback = document.getElementById("whatsappFallback");
 
-Project details:
-${data.get("message")}`
-  );
+function makeWhatsAppUrl(message) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
-  if (BUSINESS_EMAIL.includes(".example")) {
-    formNote.textContent = "Before using this form, replace the sample email in script.js with your real business email. No information has been sent.";
-    return;
-  }
-  window.location.href = `mailto:${BUSINESS_EMAIL}?subject=${subject}&body=${body}`;
-  formNote.textContent = "Your email app should open with the enquiry prepared. Please review and send it.";
-});
+if (whatsappFallback) {
+  whatsappFallback.href = makeWhatsAppUrl("Hello PixelCraft Studios, I'd like to discuss a website project.");
+}
 
-// Optional WhatsApp contact: add a verified business number above, then you can
-// change the contact links to use https://wa.me/ + WHATSAPP_NUMBER.
+if (form && formNote) {
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const service = String(data.get("service") || "").trim();
+    const message = String(data.get("message") || "").trim();
+
+    const subject = `Website enquiry from ${name}`;
+    const body = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Service: ${service}`,
+      "",
+      "Project details:",
+      message
+    ].join("\n");
+
+    const mailto = `mailto:${BUSINESS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const whatsappText = `Hello PixelCraft Studios!\n\nName: ${name}\nEmail: ${email}\nService: ${service}\n\nProject details:\n${message}`;
+
+    // Keep WhatsApp as a clear alternative if the visitor's device has no mail app.
+    if (whatsappFallback) {
+      whatsappFallback.href = makeWhatsAppUrl(whatsappText);
+      whatsappFallback.textContent = "If your email app doesn't open, send this enquiry on WhatsApp ↗";
+    }
+    formNote.textContent = "Your email app should open with the enquiry prepared. Please review it and press Send. Alternatively, use the WhatsApp link below. This website does not store submissions.";
+
+    window.location.href = mailto;
+  });
+}
