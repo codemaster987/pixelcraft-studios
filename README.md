@@ -4,7 +4,7 @@ A responsive static website for PixelCraft Studios, designed for GitHub Pages.
 
 ## Files
 - `index.html` — page structure, metadata and content
-- `styles.css` — responsive visual design
+- `styles-v2.css` — responsive visual design (versioned filename to avoid stale cached CSS)
 - `script.js` — mobile navigation, pricing shortcuts and enquiry handling
 - `favicon.svg` — browser tab icon
 
